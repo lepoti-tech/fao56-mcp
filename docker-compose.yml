@@ -3,7 +3,7 @@ services:
     build: .
     container_name: fao56-mcp
     ports:
-      - "8003:8003"
+      - "127.0.0.1:8003:8003"
     environment:
       FAO56_DB: /app/fao56.db
       MCP_HOST: "0.0.0.0"
