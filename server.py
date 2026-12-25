@@ -104,7 +104,8 @@ def query_fao56(question: str, top_k: int = TOP_K) -> str:
     - Climate data processing for ET calculations
 
     Args:
-        question: Natural language question or technical term to search for.
+        question: Natural language question or technical term to search for, in English: the
+            search model was trained on English and only reads the first 256 tokens.
         top_k: Number of passages to return (default 5, max 10).
     """
     top_k = min(int(top_k), 10)
