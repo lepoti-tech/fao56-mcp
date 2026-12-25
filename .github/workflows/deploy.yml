@@ -5,15 +5,20 @@ on:
     branches: [main]
   workflow_dispatch:
 
+# Só leitura: o deploy usa a chave SSH, não o token do GitHub.
+permissions:
+  contents: read
+
+# Actions fixadas pelo SHA do commit, porque a tag pode mudar de lugar e a chave do deploy passa por elas.
 jobs:
   deploy:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout do repositório
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Copia os arquivos da aplicação para o servidor
-        uses: appleboy/scp-action@v0.1.7
+        uses: appleboy/scp-action@ff85246acaad7bdce478db94a363cd2bf7c90345 # v1.0.0
         with:
           host: ssh.lepoti.tech
           username: root
@@ -22,7 +27,7 @@ jobs:
           target: /opt/apps/fao56-mcp
 
       - name: Rebuild e sobe o container
-        uses: appleboy/ssh-action@v1.2.0
+        uses: appleboy/ssh-action@0ff4204d59e8e51228ff73bce53f80d53301dee2 # v1.2.5
         with:
           host: ssh.lepoti.tech
           username: root
@@ -33,6 +38,7 @@ jobs:
             cd /opt/apps/fao56-mcp
             # docker-compose.yml (base, vindo do repo) + docker-compose.override.yml
             # (TZ Brasília, mantido só no servidor) são mesclados automaticamente.
-            docker compose up -d --build
+            docker compose build
+            docker compose up -d
             docker image prune -f
             echo "Deploy concluído em $(date)"
