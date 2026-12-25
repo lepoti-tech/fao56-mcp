@@ -1,0 +1,27 @@
+# Correção de segurança abre na hora, num PR só; versão de rotina fica desligada nas bibliotecas, e as actions vêm num PR
+# por mês. Não declarar target-branch: com ele, nada daqui vale para os PRs de segurança.
+# A main publica em produção a cada push: aceitar um PR daqui é publicar.
+version: 2
+updates:
+  # O GitHub só avisa do que está no requirements.txt com versão fixa (==). Por isso o uvicorn e o starlette, que atendem
+  # a internet, estão lá, mesmo vindo junto com o mcp.
+  - package-ecosystem: pip
+    directory: "/"
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 0
+    groups:
+      seguranca:
+        applies-to: security-updates
+        patterns: ["*"]
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+      seguranca:
+        applies-to: security-updates
+        patterns: ["*"]
