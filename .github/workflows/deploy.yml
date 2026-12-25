@@ -38,7 +38,8 @@ jobs:
             cd /opt/apps/fao56-mcp
             # docker-compose.yml (base, vindo do repo) + docker-compose.override.yml
             # (TZ Brasília, mantido só no servidor) são mesclados automaticamente.
-            docker compose build
+            # --pull: sem ele, o build aproveita uma imagem base antiga que esteja no servidor.
+            docker compose build --pull
             docker compose up -d
             docker image prune -f
             echo "Deploy concluído em $(date)"
