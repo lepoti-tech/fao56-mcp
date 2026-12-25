@@ -2,16 +2,8 @@
 """
 server.py — MCP server exposing FAO-56 RAG as a Claude Code tool.
 
-Configure in ~/.claude/claude_code_config.json:
-    {
-      "mcpServers": {
-        "fao56": {
-          "command": "/path/to/fao56-rag/.venv/bin/python",
-          "args": ["/path/to/fao56-rag/server.py"],
-          "env": { "FAO56_DB": "/path/to/fao56-rag/fao56.db" }
-        }
-      }
-    }
+Run it locally over stdio (see README.md):
+    claude mcp add fao-56-local -- /path/to/.venv/bin/python /path/to/server.py
 """
 
 import os
