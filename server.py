@@ -29,9 +29,15 @@ from sentence_transformers import SentenceTransformer
 
 DB_PATH = os.getenv("FAO56_DB", str(Path(__file__).parent / "fao56.db"))
 TOP_K = 5
+# O modelo só lê os primeiros 256 tokens (menos de 1.500 caracteres em texto corrido), mas o tokenizador percorre tudo
+# antes de cortar: uma pergunta de 4 MB, a maior que o SDK aceita, prendia o servidor por segundos e dobrava a memória.
+MAX_QUESTION_CHARS = 2000
 MCP_HOST = os.getenv("MCP_HOST", "127.0.0.1")
 MCP_PORT = int(os.getenv("MCP_PORT", "8000"))
 MCP_MOUNT_PATH = os.getenv("MCP_MOUNT_PATH", "/fao-56")
+# Acima disso o uvicorn responde 503 na hora. Conta conexão, não sessão: cada SSE aberta vale uma e cada POST em
+# andamento vale outra, por isso o número é o dobro das sessões que se espera ter ao mesmo tempo.
+MCP_MAX_CONNECTIONS = int(os.getenv("MCP_MAX_CONNECTIONS", "100"))
 
 # ── Load resources once at startup ───────────────────────────────────────────
 
@@ -110,7 +116,7 @@ def query_fao56(question: str, top_k: int = TOP_K) -> str:
         return str(e)
 
     # Embed the query
-    q_vec = model.encode(question, normalize_embeddings=True)
+    q_vec = model.encode(question[:MAX_QUESTION_CHARS], normalize_embeddings=True)
     q_bytes = _serialize(q_vec)
 
     # Vector similarity search via sqlite-vec
@@ -189,6 +195,6 @@ if __name__ == "__main__":
         from starlette.routing import Mount
 
         app = Starlette(routes=[Mount(MCP_MOUNT_PATH, app=mcp.sse_app())])
-        uvicorn.run(app, host=MCP_HOST, port=MCP_PORT)
+        uvicorn.run(app, host=MCP_HOST, port=MCP_PORT, limit_concurrency=MCP_MAX_CONNECTIONS)
     else:
         mcp.run(transport=args.transport)

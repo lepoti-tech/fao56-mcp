@@ -10,3 +10,10 @@ services:
       MCP_PORT: "8003"
       MCP_MOUNT_PATH: /fao-56
     restart: unless-stopped
+    # Com o modelo carregado, usa até 1 GB. O teto é para um pico daqui não tomar a memória do servidor.
+    mem_limit: 2g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
